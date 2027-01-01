@@ -43,7 +43,7 @@ def convert(html, entry):
     main=soup.select_one('main');crumbs=main.select('a[href*="/jobs/"]') if main else []
     loc=address.get('addressLocality') or address.get('streetAddress')
     if not loc:
-        loc=next((a.get_text(' ',strip=True) for a in crumbs if len(a.get('href','').removeprefix(BASE).strip('/').split('/'))==3),None)
+        loc=next((a.get_text(' ',strip=True) for a in crumbs if len(a.get('href','').removeprefix(BASE).strip('/').split('/'))==3 and a.get_text(' ',strip=True) not in ['Full Time','Part Time','Contract','Internship','Temporary','Volunteer']),None)
     loc=loc or address.get('addressRegion')
     category=job.get('occupationalCategory');categories=[clean(category)] if isinstance(category,str) and category else [v.replace('-',' ').title() for v in entry['categories']]
     descsoup=BeautifulSoup(str(job.get('description') or ''),'html.parser')

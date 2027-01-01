@@ -8,6 +8,17 @@ export const Route=createFileRoute('/jobs/$id')({
  head:()=>({meta:[{title:'Job details — Fresh Jobs'},{name:'description',content:'Explore an original job listing from the Fresh Jobs archive. View the employer, posting date, full available details, and application information.'},{property:'og:title',content:'Job details — Fresh Jobs'},{property:'og:description',content:'Original job listings from The Ugandan Jobline, Ugjobnet, WhatsApp and BrighterMonday, with preserved source details.'},{property:'og:type',content:'article'},{name:'twitter:card',content:'summary_large_image'}]}),
  component:JobPage,
 });
+function requirementText(value: unknown): string {
+ if(typeof value==='string')return value;
+ if(Array.isArray(value))return value.map(requirementText).join(', ');
+ if(value&&typeof value==='object'){
+  const record=value as Record<string,unknown>;
+  if(typeof record['monthsOfExperience']==='number')return `${record['monthsOfExperience']} months of experience`;
+  if(typeof record['name']==='string')return record['name'];
+  if(typeof record['@id']==='string')return decodeURIComponent(record['@id'].split('/').at(-1)||'Not specified');
+ }
+ return 'Not specified';
+}
 function JobPage(){return <ClientOnly fallback={<LoadingJobs/>}><Suspense fallback={<LoadingJobs/>}><JobDetail/></Suspense></ClientOnly>;}
 function JobDetail(){
  const {id}=Route.useParams();
@@ -37,8 +48,8 @@ function JobDetail(){
      {job.employment_type&&<p>Employment type: {job.employment_type.replaceAll('_',' ')}.</p>}
      {job.industry&&<p>Industry: {job.industry}.</p>}
      {job.qualifications&&<p>Qualifications: {job.qualifications}.</p>}
-     {!!job.education_requirements&&<p>Education requirements: {typeof job.education_requirements==='string'?job.education_requirements:JSON.stringify(job.education_requirements)}.</p>}
-     {!!job.experience_requirements&&<p>Experience requirements: {typeof job.experience_requirements==='string'?job.experience_requirements:JSON.stringify(job.experience_requirements)}.</p>}
+     {!!job.education_requirements&&<p>Education requirements: {requirementText(job.education_requirements)}.</p>}
+     {!!job.experience_requirements&&<p>Experience requirements: {requirementText(job.experience_requirements)}.</p>}
     </section>}
     <h2>Application information</h2>
     <p>{whatsapp?'Use the application contacts or links supplied in the advert. Confirm the vacancy directly with the employer before sending personal documents.':'Check the original instructions and employer availability before applying. Source links are preserved below where available.'}</p>
