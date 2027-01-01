@@ -11,8 +11,9 @@ export const jobSearchSchema = z.object({
 export type JobRow = [id: number, title: string, organization: string, location: string, date: string, categories: number[], closingDate?: string | null, source?: string];
 export interface Job {
   id: number; title: string; organization: string | null; duty_station: string | null;
-  published_at_utc: string; modified_at_utc: string; categories: string[]; url: string; excerpt: string;
+  published_at_utc: string | null; modified_at_utc: string | null; categories: string[]; url: string | null; excerpt: string;
   application_method?: string | null; application_url?: string | null; application_email?: string | null;
+  application_phone?: string | null;
   closing_date: string | null; open_status: string;
   closing_date_check_result?: string; closing_date_evidence?: string[];
   datePosted?: string[]; validThrough?: string[];
@@ -39,7 +40,7 @@ export const manifestOptions = queryOptions({ queryKey: ['job-manifest'], queryF
 export const yearOptions = (year: string) => queryOptions({ queryKey: ['job-year', year], queryFn: () => readJSON<JobRow[]>(`lists/${year}.json`), staleTime: Infinity });
 export function matchesJob(row: JobRow, filters: Filters): boolean {
   if (filters.source && row[7] !== filters.source) return false;
-  if (filters.year && row[4].slice(0, 4) !== filters.year) return false;
+  if (filters.year && (row[4].slice(0, 4) || 'undated') !== filters.year) return false;
   if (filters.category && !row[5].includes(Number(filters.category))) return false;
   if (filters.location && !row[3].toLowerCase().includes(filters.location.toLowerCase())) return false;
   const words = (filters.q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -47,7 +48,10 @@ export function matchesJob(row: JobRow, filters: Filters): boolean {
   return words.every(word => text.includes(word));
 }
 export function paginateJobs(rows: JobRow[], page: number, sort: string) {
-  const ordered = [...rows].sort((a,b) => sort === 'oldest' ? a[4].localeCompare(b[4]) || a[0]-b[0] : b[4].localeCompare(a[4]) || b[0]-a[0]);
+  const ordered = [...rows].sort((a,b) => {
+    if (!a[4] !== !b[4]) return a[4] ? -1 : 1;
+    return sort === 'oldest' ? a[4].localeCompare(b[4]) || a[0]-b[0] : b[4].localeCompare(a[4]) || b[0]-a[0];
+  });
   const pages = Math.max(1, Math.ceil(rows.length / 15));
   const safePage = Math.max(1, Math.min(pages, Math.floor(page) || 1));
   return { items: ordered.slice((safePage-1)*15,safePage*15), total: rows.length, page: safePage, pages };
@@ -59,7 +63,7 @@ export const jobsOptions = (client: QueryClient, filters: Filters) => queryOptio
     const filtered = !!(filters.q?.trim() || filters.category || filters.location || filters.year || filters.source);
     const page = Math.max(1, Math.min(Math.ceil(manifest.total / 15), Math.floor(filters.page || 1) || 1));
     const years = manifest.years.filter(y => !filters.year || y.year === filters.year);
-    if (filters.sort === 'oldest') years.reverse();
+    if (filters.sort === 'oldest') years.sort((a,b) => a.year === 'undated' ? 1 : b.year === 'undated' ? -1 : a.year.localeCompare(b.year));
     let rows: JobRow[] = [];
     const batchSize = filtered ? 3 : 1;
     for (let i=0;i<years.length;i+=batchSize) {
@@ -86,16 +90,21 @@ export const jobOptions = (id: string) => queryOptions({
 export function shortCategory(name: string) {
   return name.replace(/ Jobs in Uganda$/,'').replace('NGO - Non-Government Organisations','NGO & Non-profit').replace('Information Technology (IT) and Data','IT & Data');
 }
-export function formatDate(date: string) {
+export function formatDate(date: string | null) {
   if (!date || !Number.isFinite(new Date(date).getTime())) return 'Not verified';
   return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date));
 }
 export function verifiedDeadline(job: Job) {
   return ['verified', 'parsed'].includes(job.closing_date_check_result || '') && job.closing_date ? formatDate(job.closing_date) : 'Not verified';
 }
-export function sourceName(source?: string) { return source === 'ugjobnet' ? 'Ugjobnet' : 'The Ugandan Jobline'; }
+export function postingDate(date: string | null) { return date ? `Posted ${formatDate(date)}` : 'Posting date unknown'; }
+export function sourceName(source?: string) { return source === 'whatsapp' ? 'WhatsApp' : source === 'ugjobnet' ? 'Ugjobnet' : 'The Ugandan Jobline'; }
+export function applicationPhones(value?: string | null) {
+  return [...new Set((value || '').split(/[,;/]/).map(phone => phone.replace(/[\s()-]/g, '')).filter(phone => /^\+?\d{7,15}$/.test(phone)))];
+}
 export function deadlineResultLabel(result?: string) {
   switch (result) {
+    case 'advertised': return 'Date supplied in the WhatsApp advert — may be an interview date, not independently verified';
     case 'verified': return 'Verified from the source';
     case 'parsed': return 'Extracted from source text — not independently verified';
     case 'conflicting_dates': return 'Conflicting dates — no deadline selected';
