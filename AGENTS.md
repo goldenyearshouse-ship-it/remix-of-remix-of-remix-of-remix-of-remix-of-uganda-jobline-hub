@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Archive architecture
+- Preserve the imported Fresh Jobs layout and TanStack routes; keep the target's pinned framework versions because the hosting runtime depends on them.
+- Serve read-only archives as lazy-loaded public JSON year/list and detail shards, not server-imported data modules, to avoid loading the full archive into worker memory.
+- Keep Jobline numeric IDs; allocate ugjobnet IDs in a separate numeric range while preserving original source IDs and fields, so the archives never overwrite one another.

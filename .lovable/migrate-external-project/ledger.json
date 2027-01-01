@@ -1,0 +1,55 @@
+{
+  "source": "https://github.com/cornerstone666000333-hub/uganda-jobline-archive",
+  "commit": "742a5f6",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "TanStack Start source",
+      "outcome": "preserve source pages and design",
+      "status": "pending",
+      "next_action": "Import home, jobs, detail, companies, alerts preview"
+    },
+    {
+      "capability": "records",
+      "source": "88,434 bundled Jobline + 11,992 ugjobnet records",
+      "outcome": "combine static JSON shards; preserve originals",
+      "status": "pending",
+      "next_action": "Validate IDs, source fields, counts and filters"
+    },
+    {
+      "capability": "schema / auth identities / authorization",
+      "source": "No database or accounts in inspected application",
+      "outcome": "not applicable",
+      "status": "pending",
+      "next_action": "No migration required"
+    },
+    {
+      "capability": "uploaded file bytes / providers",
+      "source": "Remote source links; no uploaded file store or API credentials",
+      "outcome": "preserve links and source favicon",
+      "status": "pending",
+      "next_action": "Validate source links"
+    },
+    {
+      "capability": "public endpoints / callbacks / webhooks / schedules",
+      "source": "None detected in application",
+      "outcome": "not applicable",
+      "status": "pending",
+      "next_action": "No cutover required"
+    },
+    {
+      "capability": "email alerts",
+      "source": "Source exposes explicitly disabled preview",
+      "outcome": "preserve preview; no email delivery",
+      "status": "pending",
+      "next_action": "Check preview controls remain clearly labelled"
+    },
+    {
+      "capability": "verification",
+      "source": "Imported pages and shard access",
+      "outcome": "test routes and archive browsing",
+      "status": "pending",
+      "next_action": "Run tests and desktop/phone checks"
+    }
+  ]
+}
