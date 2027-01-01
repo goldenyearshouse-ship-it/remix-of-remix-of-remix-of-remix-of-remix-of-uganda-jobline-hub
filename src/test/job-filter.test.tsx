@@ -1,12 +1,17 @@
 import { fireEvent, render, cleanup } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { FilterSelect } from '@/components/job-board';
 
 afterEach(cleanup);
 
 it('ignores empty form events but accepts a selected year and explicit all-years reset', () => {
   const onChange = vi.fn();
-  const { container } = render(<form><FilterSelect label="All years" value="2026" onChange={onChange} items={[{value:'2026',label:'2026'}]}/></form>);
+  function Form() {
+    const [value, setValue] = useState('');
+    return <form><FilterSelect label="All years" value={value} onChange={v=>{onChange(v);setValue(v);}} items={[{value:'2026',label:'2026'}]}/></form>;
+  }
+  const { container } = render(<Form/>);
   const select = container.querySelector('select');
   if (!select) throw new Error('The select form control is missing');
   onChange.mockClear();

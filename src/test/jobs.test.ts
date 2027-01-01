@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesJob, paginateJobs, safeURL, formatDate, verifiedDeadline, jobSearchSchema, type Job, type JobRow } from '@/lib/jobs';
+import { matchesJob, paginateJobs, safeURL, deadlineResultLabel, formatDate, verifiedDeadline, jobSearchSchema, type Job, type JobRow } from '@/lib/jobs';
 const rows:JobRow[]=[
  [1,'Finance Officer','Example NGO','Kampala, Uganda','2026-01-10',[2]],
  [2,'Graduate Engineer','Example Company','Gulu, Uganda','2025-06-01',[3]],
@@ -17,6 +17,12 @@ describe('Fresh Jobs archive browsing',()=>{
  it('combines category, year, and location filters',()=>{
   expect(rows.filter(r=>matchesJob(r,{category:'2',year:'2026',location:'kampala'})).map(r=>r[0])).toEqual([1]);
   expect(rows.filter(r=>matchesJob(r,{category:'3',year:'2026'}))).toHaveLength(0);
+ });
+ it('filters both sources without mixing IDs and combines source with keywords',()=>{
+  const sourced:JobRow[]=[[1,'Finance Officer','Employer','Kampala','2026-01-10',[],null,'jobline'],[500000,'Finance Officer','Employer','Kampala','2026-01-10',[],null,'ugjobnet']];
+  expect(sourced.filter(r=>matchesJob(r,{source:'ugjobnet',q:'finance'})).map(r=>r[0])).toEqual([500000]);
+  expect(sourced.filter(r=>matchesJob(r,{source:'jobline'})).map(r=>r[0])).toEqual([1]);
+  expect(sourced.filter(r=>matchesJob(r,{}))).toHaveLength(2);
  });
  it('preserves original posting chronology including old archive entries',()=>{
   expect(paginateJobs(rows,1,'oldest').items.map(r=>r[0])).toEqual([3,2,1]);
@@ -36,6 +42,9 @@ describe('Fresh Jobs archive browsing',()=>{
  it('displays only verified closing dates and keeps conflicting dates unknown',()=>{
   const job:Job={id:1,title:'Job',organization:null,duty_station:null,published_at_utc:'2026-12-30',modified_at_utc:'2026-12-31',categories:[],url:'https://example.org',excerpt:'Summary',closing_date:'2027-01-07',open_status:'open',closing_date_check_result:'verified'};
   expect(verifiedDeadline(job)).toBe('7 Jan 2027');
+  expect(verifiedDeadline({...job,closing_date_check_result:'parsed'})).toBe('7 Jan 2027');
+  expect(deadlineResultLabel('parsed')).toContain('not independently verified');
+  expect(deadlineResultLabel('conflicting_dates')).toContain('no deadline selected');
   expect(verifiedDeadline({...job,closing_date_check_result:'conflicting_dates'})).toBe('Not verified');
   expect(verifiedDeadline({...job,closing_date:null})).toBe('Not verified');
  });

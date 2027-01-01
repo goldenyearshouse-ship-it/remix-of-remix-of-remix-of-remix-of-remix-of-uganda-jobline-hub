@@ -6,50 +6,64 @@
       "capability": "code",
       "source": "TanStack Start source",
       "outcome": "preserve source pages and design",
-      "status": "pending",
-      "next_action": "Import home, jobs, detail, companies, alerts preview"
+      "status": "complete"
     },
     {
       "capability": "records",
       "source": "88,434 bundled Jobline + 11,992 ugjobnet records",
       "outcome": "combine static JSON shards; preserve originals",
-      "status": "pending",
-      "next_action": "Validate IDs, source fields, counts and filters"
+      "status": "complete"
     },
     {
       "capability": "schema / auth identities / authorization",
       "source": "No database or accounts in inspected application",
       "outcome": "not applicable",
-      "status": "pending",
-      "next_action": "No migration required"
+      "status": "not applicable"
     },
     {
       "capability": "uploaded file bytes / providers",
       "source": "Remote source links; no uploaded file store or API credentials",
       "outcome": "preserve links and source favicon",
-      "status": "pending",
-      "next_action": "Validate source links"
+      "status": "complete"
     },
     {
       "capability": "public endpoints / callbacks / webhooks / schedules",
       "source": "None detected in application",
       "outcome": "not applicable",
-      "status": "pending",
-      "next_action": "No cutover required"
+      "status": "not applicable"
     },
     {
       "capability": "email alerts",
       "source": "Source exposes explicitly disabled preview",
       "outcome": "preserve preview; no email delivery",
-      "status": "pending",
-      "next_action": "Check preview controls remain clearly labelled"
+      "status": "complete"
     },
     {
       "capability": "verification",
       "source": "Imported pages and shard access",
       "outcome": "test routes and archive browsing",
-      "status": "pending",
-      "next_action": "Run tests and desktop/phone checks"
+      "status": "complete"
     }
-  ]
+  ],
+  "verification": {
+    "total": 100426,
+    "sources": {
+      "jobline": 88434,
+      "ugjobnet": 11992
+    },
+    "unique_list_and_detail_ids": true,
+    "tests": "11 passing",
+    "browser_checks": [
+      "source selector and reset",
+      "pagination",
+      "keyword search and empty state",
+      "combined category/location/year/source filters",
+      "full ugjobnet descriptions, links and deadline conflicts",
+      "historical Jobline details",
+      "employer directory",
+      "disabled alerts preview",
+      "desktop and phone navigation"
+    ],
+    "original_archive_unchanged": true
+  }
 }
