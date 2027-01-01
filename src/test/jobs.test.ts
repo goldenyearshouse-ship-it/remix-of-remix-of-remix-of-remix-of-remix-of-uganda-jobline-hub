@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesJob, paginateJobs, safeURL, deadlineResultLabel, formatDate, verifiedDeadline, jobSearchSchema, type Job, type JobRow } from '@/lib/jobs';
+import { applicationPhones, postingDate, sourceName, matchesJob, paginateJobs, safeURL, deadlineResultLabel, formatDate, verifiedDeadline, jobSearchSchema, type Job, type JobRow } from '@/lib/jobs';
 const rows:JobRow[]=[
  [1,'Finance Officer','Example NGO','Kampala, Uganda','2026-01-10',[2]],
  [2,'Graduate Engineer','Example Company','Gulu, Uganda','2025-06-01',[3]],
@@ -51,5 +51,31 @@ describe('Fresh Jobs archive browsing',()=>{
  it('does not crash on missing or invalid dates',()=>{
   expect(formatDate('')).toBe('Not verified');
   expect(formatDate('invalid')).toBe('Not verified');
+ });
+});
+
+describe('WhatsApp advert support',()=>{
+ const undated:JobRow=[900004,'Chef with experience','Jare House','Matugga','',[],null,'whatsapp'];
+ const dated:JobRow=[900856,'Teachers','School','Uganda','2027-01-01',[],null,'whatsapp'];
+ it('keeps undated adverts searchable and separate from known years',()=>{
+  expect(matchesJob(undated,{source:'whatsapp',year:'undated',q:'chef'})).toBe(true);
+  expect(matchesJob(undated,{year:'2026'})).toBe(false);
+  expect(matchesJob(dated,{source:'whatsapp',year:'2027'})).toBe(true);
+  expect(matchesJob(dated,{source:'jobline'})).toBe(false);
+  expect(postingDate(null)).toBe('Posting date unknown');
+  expect(sourceName('whatsapp')).toBe('WhatsApp');
+ });
+ it('places unknown posting dates last in both sort orders',()=>{
+  expect(paginateJobs([undated,dated,...rows],1,'newest').items.at(-1)?.[0]).toBe(900004);
+  expect(paginateJobs([undated,dated,...rows],1,'oldest').items.at(-1)?.[0]).toBe(900004);
+ });
+ it('makes only valid individual supplied numbers callable',()=>{
+  expect(applicationPhones('+256759830951, +256752047225 / +256759830951')).toEqual(['+256759830951','+256752047225']);
+  expect(applicationPhones('javascript:alert(1), not supplied')).toEqual([]);
+ });
+ it('never promotes an advert date to a verified deadline',()=>{
+  const job:Job={id:900001,title:'Job',organization:null,duty_station:null,published_at_utc:null,modified_at_utc:null,categories:[],url:null,excerpt:'Summary',closing_date:'2027-01-07',open_status:'open',closing_date_check_result:'advertised',source:'whatsapp'};
+  expect(verifiedDeadline(job)).toBe('Not verified');
+  expect(deadlineResultLabel('advertised')).toContain('may be an interview date');
  });
 });
