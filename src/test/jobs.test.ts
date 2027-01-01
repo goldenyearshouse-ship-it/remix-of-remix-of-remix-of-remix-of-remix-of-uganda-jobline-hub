@@ -42,6 +42,9 @@ describe('Fresh Jobs archive browsing',()=>{
  it('displays only verified closing dates and keeps conflicting dates unknown',()=>{
   const job:Job={id:1,title:'Job',organization:null,duty_station:null,published_at_utc:'2026-12-30',modified_at_utc:'2026-12-31',categories:[],url:'https://example.org',excerpt:'Summary',closing_date:'2027-01-07',open_status:'open',closing_date_check_result:'verified'};
   expect(verifiedDeadline(job)).toBe('7 Jan 2027');
+  expect(sourceName('brightermonday')).toBe('BrighterMonday');
+  expect(verifiedDeadline({...job,closing_date_check_result:'structured'})).toBe('7 Jan 2027');
+  expect(deadlineResultLabel('structured')).toContain('not independently verified');
   expect(verifiedDeadline({...job,closing_date_check_result:'parsed'})).toBe('7 Jan 2027');
   expect(deadlineResultLabel('parsed')).toContain('not independently verified');
   expect(deadlineResultLabel('conflicting_dates')).toContain('no deadline selected');

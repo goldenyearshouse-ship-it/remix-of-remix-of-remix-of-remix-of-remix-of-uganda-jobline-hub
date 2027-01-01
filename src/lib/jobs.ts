@@ -19,6 +19,8 @@ export interface Job {
   datePosted?: string[]; validThrough?: string[];
   closing_date_source_url?: string; closing_date_checked_at_utc?: string;
   source?: string; source_id?: string; description_text?: string;
+  employment_type?: string | null; industry?: string | null; qualifications?: string | null;
+  education_requirements?: unknown; experience_requirements?: unknown; direct_apply?: boolean;
   work_hours?: string | null; salary?: string | null; number_of_jobs_raw?: string | null;
   posting_date_raw?: string | null; deadline_raw?: string | null;
   deadline_candidates?: { date: string; text: string; context: string }[];
@@ -95,15 +97,16 @@ export function formatDate(date: string | null) {
   return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date));
 }
 export function verifiedDeadline(job: Job) {
-  return ['verified', 'parsed'].includes(job.closing_date_check_result || '') && job.closing_date ? formatDate(job.closing_date) : 'Not verified';
+  return ['verified', 'parsed', 'structured'].includes(job.closing_date_check_result || '') && job.closing_date ? formatDate(job.closing_date) : 'Not verified';
 }
 export function postingDate(date: string | null) { return date ? `Posted ${formatDate(date)}` : 'Posting date unknown'; }
-export function sourceName(source?: string) { return source === 'whatsapp' ? 'WhatsApp' : source === 'ugjobnet' ? 'Ugjobnet' : 'The Ugandan Jobline'; }
+export function sourceName(source?: string) { return source === 'brightermonday' ? 'BrighterMonday' : source === 'whatsapp' ? 'WhatsApp' : source === 'ugjobnet' ? 'Ugjobnet' : 'The Ugandan Jobline'; }
 export function applicationPhones(value?: string | null) {
   return [...new Set((value || '').split(/[,;/]/).map(phone => phone.replace(/[\s()-]/g, '')).filter(phone => /^\+?\d{7,15}$/.test(phone)))];
 }
 export function deadlineResultLabel(result?: string) {
   switch (result) {
+    case 'structured': return 'Source-reported valid-through date — not independently verified';
     case 'advertised': return 'Date supplied in the WhatsApp advert — may be an interview date, not independently verified';
     case 'verified': return 'Verified from the source';
     case 'parsed': return 'Extracted from source text — not independently verified';

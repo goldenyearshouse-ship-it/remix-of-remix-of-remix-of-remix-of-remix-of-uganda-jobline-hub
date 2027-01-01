@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowUpRight, Building2, CalendarDays, CircleAlert, External
 import { LoadingJobs } from '@/components/site-shell';
 import { applicationPhones, deadlineResultLabel, formatDate, initials, jobOptions, postingDate, safeURL, sourceName, verifiedDeadline } from '@/lib/jobs';
 export const Route=createFileRoute('/jobs/$id')({
- head:()=>({meta:[{title:'Job details — Fresh Jobs'},{name:'description',content:'Explore an original job listing from the Fresh Jobs archive. View the employer, posting date, full available details, and application information.'},{property:'og:title',content:'Job details — Fresh Jobs'},{property:'og:description',content:'Original job listings from The Ugandan Jobline, Ugjobnet and WhatsApp, with preserved source details.'},{property:'og:type',content:'article'},{name:'twitter:card',content:'summary_large_image'}]}),
+ head:()=>({meta:[{title:'Job details — Fresh Jobs'},{name:'description',content:'Explore an original job listing from the Fresh Jobs archive. View the employer, posting date, full available details, and application information.'},{property:'og:title',content:'Job details — Fresh Jobs'},{property:'og:description',content:'Original job listings from The Ugandan Jobline, Ugjobnet, WhatsApp and BrighterMonday, with preserved source details.'},{property:'og:type',content:'article'},{name:'twitter:card',content:'summary_large_image'}]}),
  component:JobPage,
 });
 function JobPage(){return <ClientOnly fallback={<LoadingJobs/>}><Suspense fallback={<LoadingJobs/>}><JobDetail/></Suspense></ClientOnly>;}
@@ -33,6 +33,13 @@ function JobDetail(){
     <p>{job.description_text||job.excerpt.replace(/\s*\[…\]\s*$/,'…')}</p>
     {!job.description_text&&<div className="excerpt-notice"><CircleAlert size={18}/><p>{whatsapp?'This is a summary of a WhatsApp advert, not a full job description. Adverts have not been checked for authenticity. Do not pay to apply; confirm the instructions with the employer.':'This archive contains the original listing summary, not the complete description. Visit the source for full requirements and application instructions.'}</p></div>}
     {sourceURL&&<a href={sourceURL} target="_blank" rel="noreferrer" className="text-link">Read the complete source listing <ExternalLink size={16}/></a>}
+    {!!(job.employment_type||job.industry||job.qualifications||job.education_requirements||job.experience_requirements)&&<section aria-label="Requirements as listed"><h2>Requirements as listed</h2>
+     {job.employment_type&&<p>Employment type: {job.employment_type.replaceAll('_',' ')}.</p>}
+     {job.industry&&<p>Industry: {job.industry}.</p>}
+     {job.qualifications&&<p>Qualifications: {job.qualifications}.</p>}
+     {!!job.education_requirements&&<p>Education requirements: {typeof job.education_requirements==='string'?job.education_requirements:JSON.stringify(job.education_requirements)}.</p>}
+     {!!job.experience_requirements&&<p>Experience requirements: {typeof job.experience_requirements==='string'?job.experience_requirements:JSON.stringify(job.experience_requirements)}.</p>}
+    </section>}
     <h2>Application information</h2>
     <p>{whatsapp?'Use the application contacts or links supplied in the advert. Confirm the vacancy directly with the employer before sending personal documents.':'Check the original instructions and employer availability before applying. Source links are preserved below where available.'}</p>
     {job.application_method&&<p>Application method as listed: {job.application_method.replaceAll('+', ' / ')}.</p>}
@@ -69,6 +76,6 @@ function JobDetail(){
    {job.application_phone&&!phones.length&&<p>Phone as supplied: {job.application_phone}</p>}
    {sourceURL&&<a className="source-button" href={sourceURL} target="_blank" rel="noreferrer">View original listing <ExternalLink size={15}/></a>}
    <p className="deadline-note">{whatsapp&&<>Advert dates are unverified and may be interview dates. Do not pay to apply. </>}This is an archived listing. A recent posting date does not confirm that applications are still open.</p>
-  </div><div className="detail-source"><h3>Part of a bigger picture.</h3><p>Explore original listings from The Ugandan Jobline, Ugjobnet and WhatsApp, with preserved source dates.</p><Link to="/jobs" search={{source:job.source}}>Explore this source <ArrowUpRight size={16}/></Link></div></aside></div>
+  </div><div className="detail-source"><h3>Part of a bigger picture.</h3><p>Explore original listings from The Ugandan Jobline, Ugjobnet, WhatsApp and BrighterMonday, with preserved source dates.</p><Link to="/jobs" search={{source:job.source}}>Explore this source <ArrowUpRight size={16}/></Link></div></aside></div>
  </div>;
 }

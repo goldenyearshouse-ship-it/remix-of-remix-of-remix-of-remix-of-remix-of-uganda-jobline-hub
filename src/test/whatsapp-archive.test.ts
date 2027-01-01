@@ -7,8 +7,8 @@ const adverts = [1800,1801,1802,1803].flatMap(bucket => Object.values(JSON.parse
 
 describe('Imported WhatsApp employer adverts', () => {
   it('adds all 1,684 adverts alongside both original archives', () => {
-    expect(manifest.total).toBe(102110);
-    expect(manifest.sources).toEqual([
+    expect(manifest.sources.filter(source=>source.id!=='brightermonday').reduce((sum,source)=>sum+source.count,0)).toBe(102110);
+    expect(manifest.sources.filter(source=>source.id!=='brightermonday')).toEqual([
       {id:'jobline',name:'The Ugandan Jobline',count:88434},
       {id:'ugjobnet',name:'Ugjobnet',count:11992},
       {id:'whatsapp',name:'WhatsApp',count:1684},
@@ -20,7 +20,7 @@ describe('Imported WhatsApp employer adverts', () => {
   it('preserves the 23 unknown posting dates without inventing dates', () => {
     expect(adverts.filter(job=>job.published_at_utc===null)).toHaveLength(23);
     expect(manifest.years.find(year=>year.year==='undated')?.count).toBe(23);
-    expect(manifest.years.find(year=>year.year==='2027')?.count).toBe(51);
+    expect(adverts.filter(job=>job.published_at_utc?.startsWith('2027'))).toHaveLength(51);
   });
   it('keeps supplied advert dates unverified and phone contacts intact', () => {
     expect(adverts.filter(job=>job.closing_date)).toHaveLength(513);
